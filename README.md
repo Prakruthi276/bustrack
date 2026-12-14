@@ -1,10 +1,47 @@
 # BusTrack — Smart Bus Ticketing & Fare Enforcement System
 
-## Problem Statement
+## The Real-World Problem
 
-Public bus systems face persistent challenges with fare evasion, manual ticketing errors, and lack of real-time enforcement. Paper tickets are easy to forge, inspectors have no reliable way to verify them on the spot, and there is no centralized visibility into revenue or fine collection.
+In most buses across India, ticket checking is entirely manual. A conductor or ticket inspector walks through the aisle one by one, asks every passenger to show their ticket, and visually checks a paper slip. This process has serious flaws:
 
-BusTrack solves this by digitizing the entire ticketing workflow — passengers buy QR-code tickets on their phones, inspectors scan and verify them on-board in real time, and admins get a live analytics dashboard. Every ticket is single-use, cryptographically signed, and tied to a specific route and time window, making forgery and reuse impossible.
+- **Paper tickets are easy to fake** — anyone can reuse or replicate them
+- **Same ticket can be used multiple times** — no way to detect reuse
+- **Crowded buses mean some passengers never get checked** — free travel goes unnoticed
+- **Fines are written on paper slips** — easy to lose, no central record
+- **Zero data** — operators have no visibility into revenue, evasion rates, or route performance
+
+This is not a small problem. Fare evasion costs public transport operators crores of rupees every year, and without data, there is no way to even measure it.
+
+---
+
+## Does This Already Exist?
+
+**In some places, yes:**
+- **Bengaluru BMTC** — "Namma BMTC" app supports digital QR tickets
+- **Kerala KSRTC** — WhatsApp-based ticket booking with QR codes
+- **London TfL, Singapore TransitLink, Tokyo Metro** — fully digital ticketing with QR or NFC, inspector scan on every bus
+
+**But in most of India, no:**
+- Hundreds of small and mid-sized cities still run entirely on paper ticket rolls
+- Town buses, village routes, and state transport in many regions have zero digitization
+- The government has been pushing digital payments since 2016 (UPI, etc.) but bus ticketing has largely been left behind
+- This is an actively unsolved problem that local municipalities and state transport corporations are looking to fix
+
+BusTrack is built for exactly this gap — the cities and operators who still have nothing.
+
+---
+
+## How BusTrack Solves It
+
+The inspector still walks one by one through the bus — that part does not change. What changes is the **paper ticket + eye check** is replaced with a **QR scan + database check**:
+
+1. Passenger buys a ticket on their phone before or during the journey
+2. Gets a QR code instantly — valid for 2 hours, tied to a specific route
+3. Inspector opens the app, points the camera at the QR
+4. In under a second — **Valid ✅** or **Invalid ❌** with the reason
+5. If invalid or no ticket — fine is issued and logged digitally on the spot
+6. The same QR can never be used twice (single-use enforcement)
+7. Everything is recorded automatically — admin sees live revenue and enforcement data
 
 ---
 
@@ -12,16 +49,17 @@ BusTrack solves this by digitizing the entire ticketing workflow — passengers 
 
 ### Passenger
 - Register and log in securely
-- Select from predefined bus routes and buy a digital ticket
-- Receive a QR code instantly (valid for 2 hours)
+- Select from predefined bus routes and buy a digital ticket (₹15–₹50 depending on route)
+- Receive a QR code instantly, valid for 2 hours
 - View full ticket history with status (valid / used / expired)
 - View fines issued against their account
 
 ### Inspector
-- Scan passenger QR codes using the device camera
+- Scan passenger QR codes using the phone camera
 - Real-time verification — checks validity, expiry, and single-use enforcement
-- Issue a ₹500 fine for ticketless or invalid travel
-- Manual QR payload input for debugging
+- Cryptographic signature verification — forged QR codes are rejected immediately
+- Issue a ₹500 fine for ticketless or invalid travel, logged to the database
+- Manual QR input for debugging
 
 ### Admin
 - Dashboard showing total tickets sold, revenue collected, fines issued, and amount collected
@@ -36,8 +74,9 @@ BusTrack solves this by digitizing the entire ticketing workflow — passengers 
 | Frontend | React (Vite), Axios |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB (Mongoose) |
-| Auth | JWT (role-based: passenger / inspector / admin) |
-| QR | `qrcode` (server-side generation), `react-qr-reader` (scanning) |
+| Auth | JWT with role-based access control |
+| QR Generation | `qrcode` (server-side) |
+| QR Scanning | `react-qr-reader` (camera-based) |
 | Security | HMAC-SHA256 QR signatures, bcrypt password hashing |
 
 ---
@@ -53,7 +92,7 @@ bustrack/
 │   │   │   ├── PassengerDashboard.jsx
 │   │   │   ├── InspectorDashboard.jsx
 │   │   │   └── AdminDashboard.jsx
-│   │   ├── api.js           # Axios instance
+│   │   ├── api.js
 │   │   └── App.jsx
 │   └── package.json
 │
@@ -63,13 +102,13 @@ bustrack/
     │   ├── Ticket.js
     │   └── Fine.js
     ├── routes/
-    │   ├── auth.js          # Register / Login / Seed
-    │   ├── tickets.js       # Buy ticket / List routes / My tickets
-    │   ├── verify.js        # Scan QR / Issue fine
-    │   ├── fines.js         # Passenger fine history
-    │   └── admin.js         # Analytics summary
+    │   ├── auth.js
+    │   ├── tickets.js
+    │   ├── verify.js
+    │   ├── fines.js
+    │   └── admin.js
     ├── middleware/
-    │   └── auth.js          # JWT + role guard
+    │   └── auth.js
     ├── config/
     │   └── db.js
     └── server.js
@@ -152,7 +191,7 @@ npm run dev
 
 ## Creating Inspector / Admin Accounts
 
-Self-registration is locked to the passenger role. To create an inspector or admin, use the seed endpoint:
+Self-registration is locked to the passenger role. To create an inspector or admin account, use the seed endpoint:
 
 ```bash
 curl -X POST http://localhost:5000/api/auth/seed-admin \
@@ -164,5 +203,5 @@ curl -X POST http://localhost:5000/api/auth/seed-admin \
 
 ## Author
 
-**Prakruthi MV**  
+**Prakruthi MV**
 [GitHub](https://github.com/Prakruthi276)
