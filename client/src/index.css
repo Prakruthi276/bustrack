@@ -1,0 +1,4 @@
+* { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto; }
+label { display:block; margin-top:8px; }
+input, select, button { padding:8px; margin-top:4px; }
+button { cursor:pointer; }
