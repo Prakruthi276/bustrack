@@ -1,179 +1,168 @@
-Here’s a clean and well-organized `README.md` file you can use for your **Weather App** project built with **React (frontend)** and **Node.js + Express (backend)**, with **Axios**, **Bootstrap/Tailwind CSS**, and **Firebase Authentication**:
+# BusTrack — Smart Bus Ticketing & Fare Enforcement System
+
+## Problem Statement
+
+Public bus systems face persistent challenges with fare evasion, manual ticketing errors, and lack of real-time enforcement. Paper tickets are easy to forge, inspectors have no reliable way to verify them on the spot, and there is no centralized visibility into revenue or fine collection.
+
+BusTrack solves this by digitizing the entire ticketing workflow — passengers buy QR-code tickets on their phones, inspectors scan and verify them on-board in real time, and admins get a live analytics dashboard. Every ticket is single-use, cryptographically signed, and tied to a specific route and time window, making forgery and reuse impossible.
 
 ---
 
-```markdown
-# 🌦️ Weather App
+## Features
 
-A modern weather application built with **React.js** on the frontend and **Node.js (Express)** on the backend. The app fetches weather data from an external API using **Axios**, supports user authentication with **Firebase**, and is styled using **Bootstrap** or **Tailwind CSS**.
+### Passenger
+- Register and log in securely
+- Select from predefined bus routes and buy a digital ticket
+- Receive a QR code instantly (valid for 2 hours)
+- View full ticket history with status (valid / used / expired)
+- View fines issued against their account
 
----
+### Inspector
+- Scan passenger QR codes using the device camera
+- Real-time verification — checks validity, expiry, and single-use enforcement
+- Issue a ₹500 fine for ticketless or invalid travel
+- Manual QR payload input for debugging
 
-## 🔧 Tech Stack
-
-### Frontend:
-- **React.js** – UI library for building interactive components.
-- **Axios** – HTTP client for making API requests.
-- **Bootstrap/Tailwind CSS** – For styling and responsive design.
-- **Firebase Auth** – Handles user sign-up, login, and session management.
-
-### Backend:
-- **Node.js** – JavaScript runtime for server-side code.
-- **Express.js** – Web framework for building the API.
-- **Axios** – For making server-side API requests.
-- **CORS** – Middleware to enable cross-origin requests.
-- **dotenv** – Loads environment variables from a `.env` file.
+### Admin
+- Dashboard showing total tickets sold, revenue collected, fines issued, and amount collected
+- Ticket status breakdown (valid / used / expired)
 
 ---
 
-## 📁 Project Structure
+## Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Frontend | React (Vite), Axios |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB (Mongoose) |
+| Auth | JWT (role-based: passenger / inspector / admin) |
+| QR | `qrcode` (server-side generation), `react-qr-reader` (scanning) |
+| Security | HMAC-SHA256 QR signatures, bcrypt password hashing |
+
+---
+
+## Project Structure
 
 ```
-
-weather-app/
-│
-├── frontend/               # React app
+bustrack/
+├── client/                  # React frontend (Vite)
 │   ├── src/
 │   │   ├── components/
-│   │   ├── App.js
-│   │   ├── index.js
-│   │   └── ...
-│   ├── public/
+│   │   │   ├── Login.jsx
+│   │   │   ├── PassengerDashboard.jsx
+│   │   │   ├── InspectorDashboard.jsx
+│   │   │   └── AdminDashboard.jsx
+│   │   ├── api.js           # Axios instance
+│   │   └── App.jsx
 │   └── package.json
 │
-├── backend/                # Node.js/Express API
-│   ├── index.js
-│   ├── .env
-│   └── package.json
-│
-└── README.md               # Project description
-
-````
+└── server/                  # Express backend
+    ├── models/
+    │   ├── User.js
+    │   ├── Ticket.js
+    │   └── Fine.js
+    ├── routes/
+    │   ├── auth.js          # Register / Login / Seed
+    │   ├── tickets.js       # Buy ticket / List routes / My tickets
+    │   ├── verify.js        # Scan QR / Issue fine
+    │   ├── fines.js         # Passenger fine history
+    │   └── admin.js         # Analytics summary
+    ├── middleware/
+    │   └── auth.js          # JWT + role guard
+    ├── config/
+    │   └── db.js
+    └── server.js
+```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
-### 1. Clone the Repository
+### Prerequisites
+- Node.js 18+
+- MongoDB Atlas account (or local MongoDB)
 
-```bash
-git clone https://github.com/your-username/weather-app.git
-cd weather-app
-````
-
----
-
-### 2. Setup Backend
+### 1. Clone the repository
 
 ```bash
-cd backend
+git clone https://github.com/Prakruthi276/bustrack.git
+cd bustrack
+```
+
+### 2. Setup the server
+
+```bash
+cd server
 npm install
 ```
 
-Create a `.env` file and add your weather API key:
+Create `server/.env`:
 
-```
-WEATHER_API_KEY=your_api_key_here
+```env
+PORT=5000
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+CLIENT_ORIGIN=http://localhost:5173
 ```
 
-Start the backend server:
+Start the server:
 
 ```bash
-node index.js
+npm run dev
 ```
 
----
-
-### 3. Setup Frontend
+### 3. Setup the client
 
 ```bash
-cd frontend
+cd client
 npm install
 ```
 
-Set up Firebase Auth by adding your Firebase config in the `.env` or directly in your Firebase config file:
+Create `client/.env`:
 
-```js
-// Example: firebaseConfig.js
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "your-app.firebaseapp.com",
-  projectId: "your-app",
-  storageBucket: "your-app.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef123456"
-};
+```env
+VITE_API_URL=http://localhost:5000/api
 ```
 
-Run the React app:
+Start the client:
 
 ```bash
-npm start
+npm run dev
 ```
 
 ---
 
-## 🔐 Firebase Authentication
+## API Overview
 
-* User Sign-Up and Login handled via Firebase Auth.
-* Session management with Firebase’s built-in methods.
-* Example login/signup UI included.
-
----
-
-## 🌍 Features
-
-* 🔐 Secure user login with Firebase
-* 🌡️ Fetch live weather data from public APIs
-* 🌐 Responsive UI (Bootstrap/Tailwind)
-* ⚙️ Environment variables managed with dotenv
-* 🔁 Cross-Origin support for smooth frontend-backend communication
-
----
-
-## 📷 Screenshots
-
-> *(Add your screenshots here to show login, weather display, and mobile responsiveness)*
+| Method | Endpoint | Role | Description |
+|--------|----------|------|-------------|
+| POST | `/api/auth/register` | Public | Register (always as passenger) |
+| POST | `/api/auth/login` | Public | Login |
+| POST | `/api/auth/seed-admin` | Public | Seed an admin/inspector account |
+| GET | `/api/tickets/routes` | Public | List available bus routes |
+| POST | `/api/tickets/buy` | Passenger | Buy a ticket |
+| GET | `/api/tickets/mine` | Passenger | My ticket history |
+| GET | `/api/fines/mine` | Passenger | Fines issued against me |
+| POST | `/api/verify/scan` | Inspector | Verify a QR code |
+| POST | `/api/verify/fine` | Inspector | Issue a fine |
+| GET | `/api/admin/analytics/summary` | Admin | Revenue and enforcement stats |
 
 ---
 
-## 📦 Dependencies
+## Creating Inspector / Admin Accounts
 
-### Backend
+Self-registration is locked to the passenger role. To create an inspector or admin, use the seed endpoint:
 
-* `express`
-* `axios`
-* `cors`
-* `dotenv`
-
-### Frontend
-
-* `react`
-* `axios`
-* `firebase`
-* `bootstrap` or `tailwindcss`
-
----
-
-## 📜 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-## 🙋‍♀️ Author
-
-**Your Name**
-[GitHub](https://github.com/your-username) • [LinkedIn](https://linkedin.com/in/your-link)
-
+```bash
+curl -X POST http://localhost:5000/api/auth/seed-admin \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Inspector A","email":"inspector@bus.com","password":"pass1234","role":"inspector"}'
 ```
 
 ---
 
-✅ **To use this**:
-- Replace `"your_api_key_here"` and Firebase config placeholders.
-- Add your own GitHub link, LinkedIn, or license details.
-- Upload screenshots if desired under the "📷 Screenshots" section.
+## Author
 
-Let me know if you want to add a section for **API documentation**, **Firebase rules**, or **deployment instructions** (like Netlify + Render).
-```
+**Prakruthi MV**  
+[GitHub](https://github.com/Prakruthi276)
